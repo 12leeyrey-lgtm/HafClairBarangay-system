@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Purok Information - Barangay Sikatuna</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+  <div class="wrapper">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <img src="img/logo.png" alt="Barangay Sikatuna Logo">
+        </div>
+        <h2>Barangay Sikatuna</h2>
+        <p>Guipos, Zamboanga Del Sur</p>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="index.html" class="nav-item">
+          <i class="fas fa-home"></i>
+          <span>Dashboard</span>
+        </a>
+        <div class="nav-section">Information</div>
+        <a href="officials.html" class="nav-item">
+          <i class="fas fa-users-cog"></i>
+          <span>Barangay Officials</span>
+        </a>
+        <a href="puroks.html" class="nav-item active">
+          <i class="fas fa-map-marked-alt"></i>
+          <span>Purok Information</span>
+        </a>
+        <a href="demographics.html" class="nav-item">
+          <i class="fas fa-chart-bar"></i>
+          <span>Demographics</span>
+        </a>
+        <a href="organizations.html" class="nav-item">
+          <i class="fas fa-people-carry"></i>
+          <span>Organizations</span>
+        </a>
+        <div class="nav-section">Directory</div>
+        <a href="tanod.html" class="nav-item">
+          <i class="fas fa-shield-alt"></i>
+          <span>Barangay Tanod</span>
+        </a>
+        <a href="lupon.html" class="nav-item">
+          <i class="fas fa-balance-scale"></i>
+          <span>Lupong Tagapamayapa</span>
+        </a>
+        <a href="health-workers.html" class="nav-item">
+          <i class="fas fa-heartbeat"></i>
+          <span>Health Workers</span>
+        </a>
+        <a href="schools.html" class="nav-item">
+          <i class="fas fa-school"></i>
+          <span>Schools</span>
+        </a>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+      <header class="top-bar">
+        <div class="top-bar-left">
+          <button class="sidebar-toggle" id="sidebarToggle">
+            <i class="fas fa-bars"></i>
+          </button>
+          <h1>Purok Information</h1>
+        </div>
+        <div class="top-bar-right">
+          <div class="user-menu">
+            <button class="user-btn" id="userMenuBtn">
+              <i class="fas fa-user-circle"></i>
+              <span id="userName">Loading...</span>
+              <i class="fas fa-chevron-down"></i>
+            </button>
+            <div class="user-dropdown" id="userDropdown">
+              <div class="user-info">
+                <p class="user-name" id="userFullName">Loading...</p>
+                <p class="user-role" id="userRole">Loading...</p>
+              </div>
+              <a href="login.html" class="dropdown-item">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Logout</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="page-content">
+        <div class="puroks-container" id="puroksContainer">
+          <div class="purok-card">
+            <div class="purok-body">Loading...</div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/main.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      fetch('api/get-puroks.php?action=all')
+        .then(response => response.json())
+        .then(data => {
+          let html = '';
+          data.forEach(purok => {
+            html += `
+              <div class="purok-card">
+                <div class="purok-header">
+                  <h2><i class="fas fa-map-pin"></i> ${purok.purok_name}</h2>
+                  <span class="purok-households">${purok.households} Households</span>
+                </div>
+                <div class="purok-body">
+                  <h3>Sanitation & Water Access</h3>
+                  <div class="stats-list">
+                    <div class="stat-item">
+                      <span class="stat-label">Safe Water Supply</span>
+                      <span class="stat-value">${purok.households_with_water}</span>
+                    </div>
+                    <div class="stat-item">
+                      <span class="stat-label">Doubtful Water Source</span>
+                      <span class="stat-value warning">${purok.households_doubtful_water}</span>
+                    </div>
+                    <div class="stat-item">
+                      <span class="stat-label">Basic Sanitation Facility</span>
+                      <span class="stat-value success">${purok.households_sanitation}</span>
+                    </div>
+                    <div class="stat-item">
+                      <span class="stat-label">Unsanitary</span>
+                      <span class="stat-value danger">${purok.households_unsanitary}</span>
+                    </div>
+                  </div>
+                  <h3>Toilet Facilities</h3>
+                  <div class="stats-list">
+                    <div class="stat-item">
+                      <span class="stat-label">Pour/Flush Toilet</span>
+                      <span class="stat-value">${purok.households_flush_toilet}</span>
+                    </div>
+                    <div class="stat-item">
+                      <span class="stat-label">Ventilated Pit Latrine</span>
+                      <span class="stat-value">${purok.households_pit_latrine}</span>
+                    </div>
+                  </div>
+                  <h3>Other Data</h3>
+                  <div class="stats-list">
+                    <div class="stat-item">
+                      <span class="stat-label">Solid Waste Management</span>
+                      <span class="stat-value">${purok.households_solid_waste}</span>
+                    </div>
+                    <div class="stat-item">
+                      <span class="stat-label">Complete Sanitation</span>
+                      <span class="stat-value success">${purok.households_complete_sanitation}</span>
+                    </div>
+                    <div class="stat-item">
+                      <span class="stat-label">Government Employees</span>
+                      <span class="stat-value">${purok.government_employees}</span>
+                    </div>
+                    <div class="stat-item">
+                      <span class="stat-label">PCA Coconut Land (hectares)</span>
+                      <span class="stat-value">${purok.pca_hectares}</span>
+                    </div>
+                  </div>
+                  <div class="view-officials-btn">
+                    <a href="purok-officials.html?id=${purok.id}" class="btn btn-sm btn-primary">
+                      <i class="fas fa-users"></i> View Purok Officials
+                    </a>
+                  </div>
+                </div>
+              </div>
+            `;
+          });
+          document.getElementById('puroksContainer').innerHTML = html;
+        });
+    });
+  </script>
+  <style>
+    .puroks-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+      gap: 25px;
+    }
+    .purok-card {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+    .purok-header {
+      background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+      color: #000000;
+      padding: 25px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #2563eb;
+    }
+    .purok-header h2 {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.5rem;
+      color: #000000;
+    }
+    .purok-header h2 i {
+      color: #2563eb;
+    }
+    .purok-households {
+      background: rgba(255,255,255,0.9);
+      padding: 8px 15px;
+      border-radius: var(--radius-md);
+      font-weight: 600;
+      color: #000000;
+      border: 1px solid #2563eb;
+    }
+    .purok-body {
+      padding: 25px;
+    }
+    .purok-body h3 {
+      font-size: 1.1rem;
+      color: #000000;
+      margin: 20px 0 15px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid rgba(0, 0, 0, 0.1);
+    }
+    .purok-body h3:first-child {
+      margin-top: 0;
+    }
+    .stats-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .stat-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(0, 0, 0, 0.1);
+    }
+    .stat-label {
+      font-size: 0.85rem;
+      color: #000000;
+    }
+    .stat-value {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #000000;
+    }
+    .stat-value.success {
+      color: #10b981;
+    }
+    .stat-value.warning {
+      color: #f59e0b;
+    }
+    .stat-value.danger {
+      color: #ef4444;
+    }
+    .view-officials-btn {
+      margin-top: 20px;
+      text-align: center;
+    }
+    .btn-sm {
+      padding: 10px 20px;
+      font-size: 0.9rem;
+    }
+    @media (max-width: 768px) {
+      .puroks-container {
+        grid-template-columns: 1fr;
+      }
+      .stats-list {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</body>
+</html>

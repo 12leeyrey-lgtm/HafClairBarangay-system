@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - Barangay Sikatuna</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="login-page">
+  <div class="login-container">
+    <div class="login-box">
+      <div class="login-header">
+        <div class="logo-large">
+          <img src="img/logo.png" alt="Barangay Sikatuna Logo">
+        </div>
+        <h1>Barangay Sikatuna</h1>
+        <p>Guipos, Zamboanga Del Sur</p>
+        <span class="subtitle">Information Management System</span>
+      </div>
+
+      <div id="alertBox" class="alert alert-error" style="display: none;">
+        <i class="fas fa-exclamation-circle"></i>
+        <span id="alertMessage"></span>
+      </div>
+
+      <form id="loginForm" class="login-form">
+        <div class="form-group">
+          <label for="username">
+            <i class="fas fa-user"></i> Username
+          </label>
+          <input type="text" id="username" name="username" required autofocus placeholder="Enter your username">
+        </div>
+
+        <div class="form-group">
+          <label for="password">
+            <i class="fas fa-lock"></i> Password
+          </label>
+          <input type="password" id="password" name="password" required placeholder="Enter your password">
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block" id="loginBtn">
+          <i class="fas fa-sign-in-alt"></i> Login
+        </button>
+      </form>
+
+      <div class="login-footer">
+        <p>Default credentials: <strong>admin</strong> / <strong>admin123</strong></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('loginForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const username = document.getElementById('username').value;
+      const password = document.getElementById('password').value;
+      const alertBox = document.getElementById('alertBox');
+      const alertMessage = document.getElementById('alertMessage');
+      const loginBtn = document.getElementById('loginBtn');
+
+      loginBtn.disabled = true;
+      loginBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Logging in...';
+
+      const formData = new FormData();
+      formData.append('action', 'login');
+      formData.append('username', username);
+      formData.append('password', password);
+
+      fetch('api/auth.php', {
+        method: 'POST',
+        body: formData
+      })
+      .then(response => response.json())
+      .then(data => {
+        if(data.success) {
+          alertMessage.textContent = 'Login successful! Redirecting...';
+          alertBox.className = 'alert alert-success';
+          alertBox.style.display = 'flex';
+          setTimeout(() => {
+            window.location.href = 'index.html';
+          }, 1000);
+        } else {
+          alertMessage.textContent = data.message;
+          alertBox.className = 'alert alert-error';
+          alertBox.style.display = 'flex';
+          loginBtn.disabled = false;
+          loginBtn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Login';
+        }
+      })
+      .catch(error => {
+        alertMessage.textContent = 'An error occurred. Please try again.';
+        alertBox.className = 'alert alert-error';
+        alertBox.style.display = 'flex';
+        loginBtn.disabled = false;
+        loginBtn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Login';
+      });
+    });
+  </script>
+</body>
+</html>

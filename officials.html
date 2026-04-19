@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Officials - Barangay Sikatuna</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="wrapper">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo"><img src="img/logo.png" alt="Barangay Sikatuna Logo"></div>
+                <h2>Barangay Sikatuna</h2>
+                <p>Guipos, Zamboanga Del Sur</p>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="index.html" class="nav-item"><i class="fas fa-home"></i><span>Dashboard</span></a>
+                <div class="nav-section">Information</div>
+                <a href="officials.html" class="nav-item active"><i class="fas fa-users-cog"></i><span>Barangay Officials</span></a>
+                <a href="puroks.html" class="nav-item"><i class="fas fa-map-marked-alt"></i><span>Purok Information</span></a>
+                <a href="demographics.html" class="nav-item"><i class="fas fa-chart-bar"></i><span>Demographics</span></a>
+                <a href="organizations.html" class="nav-item"><i class="fas fa-people-carry"></i><span>Organizations</span></a>
+                <div class="nav-section">Directory</div>
+                <a href="tanod.html" class="nav-item"><i class="fas fa-shield-alt"></i><span>Barangay Tanod</span></a>
+                <a href="lupon.html" class="nav-item"><i class="fas fa-balance-scale"></i><span>Lupong Tagapamayapa</span></a>
+                <a href="health-workers.html" class="nav-item"><i class="fas fa-heartbeat"></i><span>Health Workers</span></a>
+                <a href="schools.html" class="nav-item"><i class="fas fa-school"></i><span>Schools</span></a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-bar">
+                <div class="top-bar-left">
+                    <button class="sidebar-toggle" id="sidebarToggle"><i class="fas fa-bars"></i></button>
+                    <h1>Barangay Officials</h1>
+                </div>
+                <div class="top-bar-right">
+                    <div class="user-menu">
+                        <button class="user-btn" id="userMenuBtn">
+                            <i class="fas fa-user-circle"></i>
+                            <span id="userName">Loading...</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                        <div class="user-dropdown" id="userDropdown">
+                            <div class="user-info">
+                                <p class="user-name" id="userFullName">Loading...</p>
+                                <p class="user-role" id="userRole">Loading...</p>
+                            </div>
+                            <a href="login.html" class="dropdown-item"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="page-content">
+                <div class="card mb-20">
+                    <div class="card-header">
+                        <h2><i class="fas fa-users-cog"></i> Current Officials (2023-2026)</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="officials-grid" id="currentOfficials">
+                            <div class="official-card">Loading...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-history"></i> Previous Officials (2019-2023)</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Full Name</th>
+                                        <th>Position</th>
+                                        <th>Term</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="previousOfficials">
+                                    <tr><td colspan="4">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            fetch('api/get-officials.php?action=all')
+                .then(response => response.json())
+                .then(data => {
+                    let currentHTML = '';
+                    data.current.forEach(official => {
+                        currentHTML += `
+                            <div class="official-card">
+                                <div class="official-icon"><i class="fas fa-user-tie"></i></div>
+                                <div class="official-info">
+                                    <h3>${official.full_name}</h3>
+                                    <p class="official-position">${official.position}</p>
+                                    <span class="badge badge-active">${official.term_start}-${official.term_end}</span>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    document.getElementById('currentOfficials').innerHTML = currentHTML;
+                    
+                    let previousHTML = '';
+                    data.previous.forEach(official => {
+                        previousHTML += `
+                            <tr>
+                                <td>${official.full_name}</td>
+                                <td>${official.position}</td>
+                                <td>${official.term_start}-${official.term_end}</td>
+                                <td><span class="badge badge-inactive">${official.status}</span></td>
+                            </tr>
+                        `;
+                    });
+                    document.getElementById('previousOfficials').innerHTML = previousHTML;
+                });
+        });
+    </script>
+    <style>
+        .officials-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+        .official-card { display: flex; align-items: center; gap: 15px; padding: 20px; background: var(--bg-color); border-radius: var(--radius-md); transition: all 0.3s ease; }
+        .official-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+        .official-icon { width: 50px; height: 50px; background: linear-gradient(135deg, var(--primary-color), var(--purple-color)); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 1.25rem; }
+        .official-info h3 { font-size: 1rem; color: var(--text-primary); margin-bottom: 5px; }
+        .official-position { color: var(--primary-color); font-weight: 500; font-size: 0.85rem; margin-bottom: 8px; }
+        .badge { display: inline-block; padding: 4px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; }
+        .badge-active { background: #d1fae5; color: #065f46; }
+        .badge-inactive { background: #fee2e2; color: #991b1b; }
+    </style>
+</body>
+</html>
